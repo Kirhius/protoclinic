@@ -6,7 +6,8 @@ const URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 export const supabase: SupabaseClient | null = URL && KEY ? createClient(URL, KEY) : null;
 
-const CHAVE = 'protoclinic-demo';
+const CHAVE = 'protoclinic-dados';
+export const CHAVE_COPIA = 'protoclinic-ultima-copia';
 const inicial = (): Dados => ({
   clinica: { ...clinicaPadrao },
   procedimentos: procedimentosPadrao(),
@@ -15,7 +16,12 @@ const inicial = (): Dados => ({
 });
 
 function lerDemo(): Dados {
-  const txt = localStorage.getItem(CHAVE);
+  let txt = localStorage.getItem(CHAVE);
+  if (!txt) {
+    /* A primeira versao publicada gravava em outra chave: traz o que ja foi cadastrado. */
+    txt = localStorage.getItem('protoclinic-demo');
+    if (txt) localStorage.setItem(CHAVE, txt);
+  }
   if (txt) return JSON.parse(txt) as Dados;
   const d = inicial();
   localStorage.setItem(CHAVE, JSON.stringify(d));

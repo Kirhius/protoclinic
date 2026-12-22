@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { apagar, carregar, gravarVarios, supabase, temAcesso } from '@/lib/store';
+import { hoje, somaDias } from '@/lib/regras';
+import { CHAVE_COPIA, apagar, carregar, gravarVarios, supabase, temAcesso } from '@/lib/store';
 import type { Dados, Tabela } from '@/lib/tipos';
 
 type Ctx = {
@@ -23,6 +24,12 @@ function corDoTexto(hex: string) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.18 ? '#10262A' : '#FFFFFF';
 }
 
+/* Lembra da copia quando ha trabalhos e a ultima tem mais de 7 dias. */
+function copiaAtrasada(d: Dados) {
+  const ultima = localStorage.getItem(CHAVE_COPIA);
+  return d.trabalhos.length > 0 && (!ultima || ultima < somaDias(hoje(), -7));
+}
+
 const mensagem = (e: unknown) => (e as { message?: string })?.message ?? String(e);
 
 export default function Shell({ children }: { children: React.ReactNode }) {
@@ -35,7 +42,11 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production')
       navigator.serviceWorker.register('/sw.js').catch(() => {});
-    if (!supabase) return;
+    if (!supabase) {
+      /* Pede ao navegador para nao apagar os dados quando faltar espaco. */
+      navigator.storage?.persist?.().catch(() => {});
+      return;
+    }
     supabase.auth.getSession().then(({ data }) => setSessao(data.session?.user.id ?? null));
     const { data } = supabase.auth.onAuthStateChange((_e, s) => setSessao(s?.user.id ?? null));
     return () => data.subscription.unsubscribe();
@@ -108,7 +119,11 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         excluir: (t, id) => executar(() => apagar(t, id)),
       }}
     >
-      {!supabase && <div className="faixa nao-imprimir">Modo demonstração: os dados ficam só neste navegador.</div>}
+      {!supabase && copiaAtrasada(dados) && (
+        <div className="faixa nao-imprimir">
+          Os dados ficam só neste computador. <Link href="/config/clinica"><u>Faça uma cópia de segurança.</u></Link>
+        </div>
+      )}
       {erro && <div className="faixa erro">{erro}</div>}
       <div className="pagina">
         <header className="topo">

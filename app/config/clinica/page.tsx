@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useApp } from '@/components/Shell';
 import { exemplos } from '@/lib/exemplos';
 import { hoje } from '@/lib/regras';
-import { gravarVarios, supabase } from '@/lib/store';
+import { CHAVE_COPIA, gravarVarios, supabase } from '@/lib/store';
 import type { Dados } from '@/lib/tipos';
 
 const temas = [['Petróleo', '#0F5E63'], ['Azul', '#1D4E9E'], ['Roxo', '#5B3FD1'], ['Verde', '#2F6B3A'], ['Vinho', '#8A1F44'], ['Grafite', '#2F3B45']];
@@ -33,6 +33,9 @@ export default function Clinica() {
     a.download = `protoclinic-copia-${hoje()}.json`;
     a.click();
     URL.revokeObjectURL(url);
+    localStorage.setItem(CHAVE_COPIA, hoje());
+    recarregar();
+    setAviso('Cópia baixada. Guarde em um pendrive ou pasta segura.');
   };
 
   const restaurar = async (arquivo: File) => {

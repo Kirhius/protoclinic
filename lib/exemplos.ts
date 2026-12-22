@@ -1,7 +1,7 @@
 import { hoje, novoId, somaDias } from './regras';
 import type { Laboratorio, Procedimento, Trabalho } from './tipos';
 
-/* Dados ficticios, usados apenas no modo demonstracao. */
+/* Dados ficticios, para testar o app sem banco. */
 export function exemplos(procedimentos: Procedimento[]) {
   const lab: Laboratorio = {
     id: 'lab-exemplo',
