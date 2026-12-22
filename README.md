@@ -64,8 +64,8 @@ Em github.com/new, crie o repositório `protoclinic`, Private, sem README.
 - Não há senha: quem usar este perfil do Windows vê os pacientes. Bloqueie a tela ao sair.
 
 ## Cópia de segurança
-Configurações > Clínica > Baixar cópia. Faça toda semana e guarde em pendrive ou pasta protegida
-(o arquivo contém nomes e CPF). Para recuperar: Restaurar cópia.
+Configurações > Exportar dados (no rodapé). Faça toda semana e guarde em pendrive ou pasta protegida
+(o arquivo contém nomes e CPF). Para recuperar: Importar dados.
 
 ## Atualizar o app
     git add .
@@ -76,4 +76,4 @@ A Vercel publica sozinha e os dados do computador continuam.
 
 ## No futuro: banco de dados
 O app já está preparado para o Supabase (`supabase/schema.sql` e `.env.example`).
-Na hora de migrar, baixe uma cópia e restaure depois de entrar com o login.
+Na hora de migrar, exporte os dados e importe depois de entrar com o login.

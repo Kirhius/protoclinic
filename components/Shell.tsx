@@ -3,8 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { hoje, somaDias } from '@/lib/regras';
-import { CHAVE_COPIA, apagar, carregar, gravarVarios, supabase, temAcesso } from '@/lib/store';
+import { apagar, carregar, gravarVarios, supabase, temAcesso } from '@/lib/store';
 import type { Dados, Tabela } from '@/lib/tipos';
 
 type Ctx = {
@@ -22,12 +21,6 @@ function corDoTexto(hex: string) {
     return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
   });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.18 ? '#10262A' : '#FFFFFF';
-}
-
-/* Lembra da copia quando ha trabalhos e a ultima tem mais de 7 dias. */
-function copiaAtrasada(d: Dados) {
-  const ultima = localStorage.getItem(CHAVE_COPIA);
-  return d.trabalhos.length > 0 && (!ultima || ultima < somaDias(hoje(), -7));
 }
 
 const mensagem = (e: unknown) => (e as { message?: string })?.message ?? String(e);
@@ -119,11 +112,6 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         excluir: (t, id) => executar(() => apagar(t, id)),
       }}
     >
-      {!supabase && copiaAtrasada(dados) && (
-        <div className="faixa nao-imprimir">
-          Os dados ficam só neste computador. <Link href="/config/clinica"><u>Faça uma cópia de segurança.</u></Link>
-        </div>
-      )}
       {erro && <div className="faixa erro">{erro}</div>}
       <div className="pagina">
         <header className="topo">

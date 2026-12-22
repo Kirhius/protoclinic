@@ -93,3 +93,8 @@ th, td { text-align: left; padding: 10px 8px; border-top: 1px solid var(--linha)
 @media print {
   .nao-imprimir { display: none !important; }
 }
+
+.pilha { display: flex; flex-direction: column; gap: 8px; max-width: 420px; }
+.pilha .linha-item { padding: 10px 14px; border-left: 6px solid var(--barra); border-radius: 10px; font-size: 14px; }
+.pilha small { font-size: 12px; }
+.rodape-config { max-width: 420px; border-top: 1px solid var(--linha); padding-top: 16px; display: flex; flex-direction: column; gap: 10px; }

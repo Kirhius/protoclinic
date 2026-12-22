@@ -1,22 +1,32 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { Suspense, useState } from 'react';
 import { useApp } from '@/components/Shell';
 import { cpfValido, hoje, mascaraCpf, novoId, soDigitos, somaDias } from '@/lib/regras';
 import type { Trabalho } from '@/lib/tipos';
 
 export default function Cadastrar() {
+  return (
+    <Suspense>
+      <Formulario />
+    </Suspense>
+  );
+}
+
+function Formulario() {
   const { dados, salvar } = useApp();
   const router = useRouter();
-  const [nome, setNome] = useState('');
-  const [cpf, setCpf] = useState('');
+  /* Vindo de "Adicionar trabalho": repete os dados do paciente. */
+  const de = useSearchParams().get('paciente');
+  const paciente = dados.trabalhos.find((t) => t.id === de);
+  const [nome, setNome] = useState(paciente?.pacienteNome ?? '');
+  const [cpf, setCpf] = useState(mascaraCpf(paciente?.cpf ?? ''));
   const [procId, setProcId] = useState('');
   const [labId, setLabId] = useState('');
-  const [valor, setValor] = useState('');
   const [detalhe, setDetalhe] = useState('');
   const [obs, setObs] = useState('');
-  const [moldagem, setMoldagem] = useState(hoje());
+  const [dataMoldagem, setDataMoldagem] = useState(hoje());
   const [erro, setErro] = useState('');
   const [salvando, setSalvando] = useState(false);
 
@@ -25,18 +35,21 @@ export default function Cadastrar() {
 
   const mudarCpf = (v: string) => {
     setCpf(mascaraCpf(v));
-    const conhecido = dados.trabalhos.find((t) => t.cpf === soDigitos(v));
+    const numeros = soDigitos(v);
+    const conhecido = numeros.length === 11 && dados.trabalhos.find((t) => t.cpf === numeros);
     if (conhecido && !nome) setNome(conhecido.pacienteNome);
   };
 
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
     if (!nome.trim()) return setErro('Informe o nome do paciente.');
-    if (!cpfValido(cpf)) return setErro('CPF inválido. Confira os números.');
+    if (cpf && !cpfValido(cpf)) return setErro('CPF inválido. Confira os números.');
     const proc = dados.procedimentos.find((p) => p.id === procId);
     const lab = dados.laboratorios.find((l) => l.id === labId);
     if (!proc) return setErro('Escolha o procedimento.');
     if (!lab) return setErro('Escolha o laboratório.');
+    if (!dataMoldagem) return setErro('Informe a data da moldagem.');
+    if (dataMoldagem > hoje()) return setErro('A data da moldagem não pode ser no futuro.');
     const trabalho: Trabalho = {
       id: novoId(),
       pacienteNome: nome.trim(),
@@ -47,11 +60,11 @@ export default function Cadastrar() {
       labNome: lab.nome,
       detalhe: detalhe.trim(),
       observacoes: obs.trim(),
-      valor: Number(valor) || 0,
+      valor: lab.servicos[proc.id]?.valor ?? 0,
       criadoEm: hoje(),
       etapas: proc.etapas.map((et, i) => ({
         ...et,
-        feitaEm: i === 0 && moldagem ? moldagem : null,
+        feitaEm: i === 0 ? dataMoldagem : null,
         previsao: null,
       })),
     };
@@ -66,36 +79,27 @@ export default function Cadastrar() {
 
   return (
     <>
-      <h1>Cadastrar trabalho</h1>
+      <h1>{paciente ? `Novo trabalho de ${paciente.pacienteNome}` : 'Cadastrar trabalho'}</h1>
       <form className="form cartao" onSubmit={enviar}>
         <div className="grade">
-          <label>CPF<input inputMode="numeric" value={cpf} onChange={(e) => mudarCpf(e.target.value)} placeholder="000.000.000-00" /></label>
+          <label>CPF (opcional)<input inputMode="numeric" value={cpf} onChange={(e) => mudarCpf(e.target.value)} placeholder="000.000.000-00" /></label>
           <label>Nome do paciente<input value={nome} onChange={(e) => setNome(e.target.value)} /></label>
           <label>
             Procedimento
-            <select value={procId} onChange={(e) => { setProcId(e.target.value); setLabId(''); setValor(''); }}>
+            <select value={procId} onChange={(e) => { setProcId(e.target.value); setLabId(''); }}>
               <option value="">Selecione</option>
               {procedimentos.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}
             </select>
           </label>
           <label>
             Laboratório
-            <select
-              value={labId}
-              disabled={!procId}
-              onChange={(e) => {
-                setLabId(e.target.value);
-                const s = dados.laboratorios.find((l) => l.id === e.target.value)?.servicos[procId];
-                setValor(s ? String(s.valor) : '');
-              }}
-            >
+            <select value={labId} disabled={!procId} onChange={(e) => setLabId(e.target.value)}>
               <option value="">Selecione</option>
               {labs.map((l) => <option key={l.id} value={l.id}>{l.nome}</option>)}
             </select>
           </label>
           <label>Dentes / arcada / cor<input value={detalhe} onChange={(e) => setDetalhe(e.target.value)} placeholder="Ex.: superior, cor A2" /></label>
-          <label>Valor do laboratório (R$)<input type="number" min="0" step="0.01" value={valor} onChange={(e) => setValor(e.target.value)} /></label>
-          <label>Data da 1ª etapa (deixe vazio se ainda não foi feita)<input type="date" value={moldagem} max={hoje()} onChange={(e) => setMoldagem(e.target.value)} /></label>
+          <label>Data da moldagem<input type="date" required value={dataMoldagem} max={hoje()} onChange={(e) => setDataMoldagem(e.target.value)} /></label>
           <label>Observações<input value={obs} onChange={(e) => setObs(e.target.value)} /></label>
         </div>
         {procId && !labs.length && (

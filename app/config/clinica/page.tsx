@@ -3,9 +3,7 @@
 import { useState } from 'react';
 import { useApp } from '@/components/Shell';
 import { exemplos } from '@/lib/exemplos';
-import { hoje } from '@/lib/regras';
-import { CHAVE_COPIA, gravarVarios, supabase } from '@/lib/store';
-import type { Dados } from '@/lib/tipos';
+import { supabase } from '@/lib/store';
 
 const temas = [['Petróleo', '#0F5E63'], ['Azul', '#1D4E9E'], ['Roxo', '#5B3FD1'], ['Verde', '#2F6B3A'], ['Vinho', '#8A1F44'], ['Grafite', '#2F3B45']];
 
@@ -21,40 +19,10 @@ async function reduzir(arquivo: File) {
 }
 
 export default function Clinica() {
-  const { dados, salvar, recarregar } = useApp();
+  const { dados, salvar } = useApp();
   const [nome, setNome] = useState(dados.clinica.nome);
   const [aviso, setAviso] = useState('');
   const clinica = dados.clinica;
-
-  const baixarCopia = () => {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(dados)], { type: 'application/json' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `protoclinic-copia-${hoje()}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    localStorage.setItem(CHAVE_COPIA, hoje());
-    recarregar();
-    setAviso('Cópia baixada. Guarde em um pendrive ou pasta segura.');
-  };
-
-  const restaurar = async (arquivo: File) => {
-    try {
-      const d = JSON.parse(await arquivo.text()) as Dados;
-      const listas = [d.procedimentos, d.laboratorios, d.trabalhos];
-      if (!d.clinica || !listas.every((l) => Array.isArray(l) && l.every((i) => typeof i.id === 'string'))) throw new Error('arquivo não reconhecido');
-      if (!confirm('Restaurar a cópia? Registros com o mesmo código serão substituídos.')) return;
-      await gravarVarios('procedimentos', d.procedimentos);
-      await gravarVarios('laboratorios', d.laboratorios);
-      await gravarVarios('trabalhos', d.trabalhos);
-      await gravarVarios('clinica', [d.clinica]);
-      await recarregar();
-      setNome(d.clinica.nome);
-      setAviso('Cópia restaurada.');
-    } catch (e) {
-      setAviso('Não foi possível restaurar: ' + (e as Error).message);
-    }
-  };
 
   return (
     <>
@@ -84,20 +52,12 @@ export default function Clinica() {
         </div>
         {aviso && <p>{aviso}</p>}
       </div>
-      <div className="cartao form">
-        <h2>Cópia de segurança</h2>
-        <small>O arquivo contém nomes e CPF dos pacientes. Guarde em local protegido.</small>
-        <div className="acoes">
-          <button className="btn" onClick={baixarCopia}>Baixar cópia</button>
-          <label>Restaurar cópia<input type="file" accept="application/json" onChange={(e) => e.target.files?.[0] && restaurar(e.target.files[0])} /></label>
-        </div>
-        {!supabase && !dados.trabalhos.length && (
-          <div><button className="btn" onClick={async () => {
-            const { lab, trabalhos } = exemplos(dados.procedimentos);
-            if ((await salvar('laboratorios', lab)) && (await salvar('trabalhos', ...trabalhos))) setAviso('Exemplos carregados.');
-          }}>Carregar pacientes de exemplo</button></div>
-        )}
-      </div>
+      {!supabase && !dados.trabalhos.length && (
+        <div><button className="btn" onClick={async () => {
+          const { lab, trabalhos } = exemplos(dados.procedimentos);
+          if ((await salvar('laboratorios', lab)) && (await salvar('trabalhos', ...trabalhos))) setAviso('Exemplos carregados.');
+        }}>Carregar pacientes de exemplo</button></div>
+      )}
     </>
   );
 }

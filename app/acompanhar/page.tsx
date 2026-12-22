@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { useApp } from '@/components/Shell';
-import { curta, deIso, eventos, hoje, inicioSemana, somaDias } from '@/lib/regras';
+import { curta, deIso, eventos, hoje, inicioSemana, moldagem, somaDias } from '@/lib/regras';
 
 export default function Acompanhar() {
   const { dados } = useApp();
@@ -24,6 +24,7 @@ export default function Acompanhar() {
           <button className="btn" onClick={() => setInicio(inicioSemana(hoje()))}>Hoje</button>
         </div>
         <div className="legenda">
+          <span className="selo clinica">Moldagem</span>
           <span className="selo entregue">Recebido / entregue</span>
           <span className="selo lab">No laboratório</span>
           <span className="selo atrasado">Atrasado</span>
@@ -52,6 +53,7 @@ export default function Acompanhar() {
                 <Link key={i} href={`/trabalho/${e.trabalho.id}`} className={`evento ${e.cor}`}>
                   <strong>{e.trabalho.pacienteNome}</strong>
                   <span>{e.trabalho.procedimentoNome}</span>
+                  {e.cor !== 'clinica' && moldagem(e.trabalho) && <span>Moldagem: {curta(moldagem(e.trabalho)!)}</span>}
                   <b>{e.texto}</b>
                 </Link>
               ))}

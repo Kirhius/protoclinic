@@ -1,9 +1,10 @@
 'use client';
 
+import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useApp } from '@/components/Shell';
-import { br, hoje, mascaraCpf, novoId, proximaEtapa, reais, rotulo, situacao, somaDias } from '@/lib/regras';
+import { agruparPacientes, br, deIso, hoje, mascaraCpf, novoId, proximaEtapa, reais, rotulo, situacao, somaDias } from '@/lib/regras';
 import type { Etapa, Trabalho } from '@/lib/tipos';
 
 export default function Detalhe() {
@@ -14,6 +15,9 @@ export default function Detalhe() {
   const [semanas, setSemanas] = useState('');
   const [ocupado, setOcupado] = useState(false);
   const t = dados.trabalhos.find((x) => x.id === id);
+  /* Versao mais recente, para duas gravacoes seguidas nao se sobrescreverem. */
+  const recente = useRef(t);
+  recente.current = t;
   if (!t) return <p className="vazio">Trabalho não encontrado.</p>;
 
   const atual = proximaEtapa(t);
@@ -22,10 +26,26 @@ export default function Detalhe() {
 
   const gravar = async (etapas: Etapa[], extra: Partial<Trabalho> = {}) => {
     setOcupado(true);
-    await salvar('trabalhos', { ...t, ...extra, etapas });
+    const novo = { ...recente.current!, ...extra, etapas };
+    recente.current = novo;
+    await salvar('trabalhos', novo);
     setOcupado(false);
     setSemanas('');
     setData(hoje());
+  };
+
+  /* Corrige a data de uma etapa ja feita; num envio, a previsao acompanha. */
+  const mudarData = (i: number, campo: HTMLInputElement) => {
+    const etapas = recente.current!.etapas;
+    const e = etapas[i];
+    const v = campo.value;
+    if (!v || v > hoje() || v < '2000-01-01') {
+      campo.value = e.feitaEm ?? '';
+      return;
+    }
+    if (v === e.feitaEm) return;
+    const dias = Math.round((deIso(v).getTime() - deIso(e.feitaEm!).getTime()) / 86400000);
+    gravar(etapas.map((x, n) => (n === i ? { ...x, feitaEm: v, previsao: x.previsao && somaDias(x.previsao, dias) } : x)));
   };
 
   const marcar = () => {
@@ -54,6 +74,8 @@ export default function Detalhe() {
 
   const ultimaFeita = atual < 0 ? t.etapas.length - 1 : atual - 1;
   const s = situacao(t);
+  const outros = (agruparPacientes(dados.trabalhos).find(([, ts]) => ts.some((x) => x.id === t.id))?.[1] ?? [])
+    .filter((x) => x.id !== t.id);
 
   return (
     <>
@@ -74,7 +96,16 @@ export default function Detalhe() {
                 <span className="bola">{e.feitaEm ? '✓' : i + 1}</span>
                 <div className="corpo">
                   <strong>{e.nome}</strong>
-                  {e.feitaEm && <small>Feita em {br(e.feitaEm)}</small>}
+                  {e.feitaEm && (
+                    <label>
+                      Data
+                      <input type="date" key={e.feitaEm} defaultValue={e.feitaEm} max={hoje()}
+                        onBlur={(ev) => mudarData(i, ev.target)} />
+                    </label>
+                  )}
+                  {e.feitaEm && t.etapas.slice(0, i).some((x) => x.feitaEm && x.feitaEm > e.feitaEm!) && (
+                    <small className="texto-erro">Esta data está antes de uma etapa anterior. Confira.</small>
+                  )}
                   {e.tipo === 'envio' && e.feitaEm && !retornoFeito && (
                     <label>
                       Previsão de chegada
@@ -112,7 +143,7 @@ export default function Detalhe() {
         </section>
         <section className="cartao form">
           <h2>Dados do trabalho</h2>
-          <div>CPF: {mascaraCpf(t.cpf)}</div>
+          {t.cpf && <div>CPF: {mascaraCpf(t.cpf)}</div>}
           <div>Laboratório: {t.labNome}{lab?.contato && ` (${lab.contato})`}</div>
           <div>Valor: {reais(t.valor)}</div>
           <div>Cadastrado em {br(t.criadoEm)}</div>
@@ -121,7 +152,19 @@ export default function Detalhe() {
             <textarea key={t.observacoes} rows={3} defaultValue={t.observacoes}
               onBlur={(e) => e.target.value !== t.observacoes && gravar(t.etapas, { observacoes: e.target.value })} />
           </label>
+          {outros.length > 0 && (
+            <div className="lista">
+              <h2>Outros trabalhos do paciente</h2>
+              {outros.map((o) => (
+                <Link key={o.id} href={`/trabalho/${o.id}`} className="linha-item">
+                  <span><strong>{o.procedimentoNome}</strong><small>{o.detalhe}</small></span>
+                  <span className={`selo ${situacao(o)}`}>{rotulo[situacao(o)]}</span>
+                </Link>
+              ))}
+            </div>
+          )}
           <div className="acoes">
+            <Link className="btn primario" href={`/cadastrar?paciente=${t.id}`}>+ Adicionar outro trabalho</Link>
             {atual >= 0 && t.etapas[atual].tipo !== 'recebido' && atual > 0 && (
               <button className="btn" disabled={ocupado} onClick={retornar}>Voltar ao laboratório (ajuste)</button>
             )}

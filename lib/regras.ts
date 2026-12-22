@@ -37,6 +37,27 @@ export function cpfValido(s: string) {
 }
 export const semAcento = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
+export const moldagem = (t: Trabalho) => t.etapas[0]?.feitaEm ?? null;
+
+/* Agrupa por CPF; sem CPF, junta pelo nome (ao paciente com CPF, se houver so um com esse nome). */
+export function agruparPacientes(trabalhos: Trabalho[]) {
+  const grupos = new Map<string, Trabalho[]>();
+  const nome = (t: Trabalho) => semAcento(t.pacienteNome.trim());
+  const juntar = (k: string, t: Trabalho) => grupos.set(k, [...(grupos.get(k) ?? []), t]);
+  const cpfsPorNome = new Map<string, Set<string>>();
+  for (const t of trabalhos)
+    if (t.cpf) {
+      juntar(t.cpf, t);
+      cpfsPorNome.set(nome(t), (cpfsPorNome.get(nome(t)) ?? new Set()).add(t.cpf));
+    }
+  for (const t of trabalhos)
+    if (!t.cpf) {
+      const cpfs = cpfsPorNome.get(nome(t));
+      juntar(cpfs?.size === 1 ? [...cpfs][0] : 'nome:' + nome(t), t);
+    }
+  return [...grupos.entries()];
+}
+
 export const proximaEtapa = (t: Trabalho) => t.etapas.findIndex((e) => !e.feitaEm);
 export const entregue = (t: Trabalho) => t.etapas.some((e) => e.tipo === 'entrega' && e.feitaEm);
 
@@ -67,7 +88,7 @@ export const rotulo: Record<Situacao, string> = {
 
 export type Evento = {
   data: string;
-  cor: 'entregue' | 'lab' | 'atrasado';
+  cor: 'entregue' | 'lab' | 'atrasado' | 'clinica';
   texto: string;
   trabalho: Trabalho;
 };
@@ -78,6 +99,8 @@ export function eventos(trabalhos: Trabalho[]): Evento[] {
   return trabalhos.flatMap((t) => {
     const entrega = t.etapas.find((e) => e.tipo === 'entrega' && e.feitaEm)?.feitaEm;
     const lista: Evento[] = [];
+    const inicio = moldagem(t);
+    if (inicio) lista.push({ data: inicio, cor: 'clinica', texto: t.etapas[0].nome, trabalho: t });
     for (const { envio, retorno } of remessas(t)) {
       if (retorno?.feitaEm) {
         if (retorno.feitaEm !== entrega)
