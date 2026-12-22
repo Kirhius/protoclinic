@@ -21,7 +21,7 @@ Se o PowerShell disser que a execução de scripts está desabilitada, use `npm.
 
 Abra http://localhost:3000. Para parar: Ctrl + C.
 
-1. Configurações > Clínica > "Carregar pacientes de exemplo".
+1. Os 4 pacientes de demonstração já vêm carregados (excluir ou adicionar: rodapé de Configurações).
 2. Confira os Avisos e a tela Acompanhar.
 3. Configurações > Laboratórios: cadastre um laboratório com valor e prazo.
 4. Cadastrar: use um CPF válido e marque as etapas até a entrega.

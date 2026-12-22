@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { ehDemo, exemplos } from './exemplos';
 import { clinicaPadrao, procedimentosPadrao } from './padrao';
 import type { Dados, Tabela } from './tipos';
 
@@ -38,8 +39,22 @@ async function tudo(tabela: Tabela): Promise<any[]> {
   }
 }
 
+/* Sem banco: inclui os pacientes de demonstracao uma unica vez. Excluidos, nao voltam sozinhos. */
+function carregarLocal(): Dados {
+  const d = lerDemo();
+  if (localStorage.getItem('protoclinic-demo-incluida')) return d;
+  if (!d.trabalhos.some(ehDemo)) {
+    const { lab, trabalhos } = exemplos(d.procedimentos);
+    if (!d.laboratorios.some((l) => l.id === lab.id)) d.laboratorios.push(lab);
+    d.trabalhos.push(...trabalhos);
+    localStorage.setItem(CHAVE, JSON.stringify(d));
+  }
+  localStorage.setItem('protoclinic-demo-incluida', '1');
+  return d;
+}
+
 export async function carregar(): Promise<Dados> {
-  if (!supabase) return lerDemo();
+  if (!supabase) return carregarLocal();
   const [clinica, procedimentos, laboratorios, trabalhos] = await Promise.all(
     (['clinica', 'procedimentos', 'laboratorios', 'trabalhos'] as Tabela[]).map(tudo),
   );

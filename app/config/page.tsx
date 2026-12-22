@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { useApp } from '@/components/Shell';
+import { LAB_DEMO, ehDemo, exemplos } from '@/lib/exemplos';
 import { br, hoje } from '@/lib/regras';
 import { CHAVE_COPIA, gravarVarios, supabase } from '@/lib/store';
 import type { Dados } from '@/lib/tipos';
@@ -15,7 +16,7 @@ const itens = [
 ];
 
 export default function Config() {
-  const { dados, recarregar } = useApp();
+  const { dados, recarregar, salvar, excluir } = useApp();
   const arquivo = useRef<HTMLInputElement>(null);
   const [aviso, setAviso] = useState('');
   const [ultima, setUltima] = useState(() => localStorage.getItem(CHAVE_COPIA));
@@ -50,6 +51,22 @@ export default function Config() {
     }
   };
 
+  const demos = dados.trabalhos.filter(ehDemo);
+
+  const adicionarDemo = async () => {
+    const { lab, trabalhos } = exemplos(dados.procedimentos);
+    if ((await salvar('laboratorios', lab)) && (await salvar('trabalhos', ...trabalhos)))
+      setAviso('Pacientes de demonstração adicionados.');
+  };
+
+  const excluirDemo = async () => {
+    if (!confirm(`Excluir os ${demos.length} trabalhos de demonstração? Os seus cadastros não são afetados.`)) return;
+    for (const t of demos) if (!(await excluir('trabalhos', t.id))) return;
+    /* O laboratorio ficticio so sai se nenhum cadastro real o usa. */
+    if (!dados.trabalhos.some((t) => !ehDemo(t) && t.labId === LAB_DEMO)) await excluir('laboratorios', LAB_DEMO);
+    setAviso('Demonstração excluída.');
+  };
+
   return (
     <>
       <h1>Configurações</h1>
@@ -75,6 +92,13 @@ export default function Config() {
         <small>
           {ultima ? `Última exportação: ${br(ultima)}.` : 'Nenhuma exportação feita neste computador.'} O arquivo contém dados de pacientes.
         </small>
+        <div className="acoes">
+          {demos.length ? (
+            <button className="btn perigo" onClick={excluirDemo}>Excluir pacientes de demonstração</button>
+          ) : (
+            !supabase && <button className="btn" onClick={adicionarDemo}>Adicionar pacientes de demonstração</button>
+          )}
+        </div>
         {aviso && <small><b>{aviso}</b></small>}
         {supabase && <div><button className="btn" onClick={() => supabase!.auth.signOut()}>Sair da conta</button></div>}
       </div>

@@ -2,8 +2,6 @@
 
 import { useState } from 'react';
 import { useApp } from '@/components/Shell';
-import { exemplos } from '@/lib/exemplos';
-import { supabase } from '@/lib/store';
 
 const temas = [['Petróleo', '#0F5E63'], ['Azul', '#1D4E9E'], ['Roxo', '#5B3FD1'], ['Verde', '#2F6B3A'], ['Vinho', '#8A1F44'], ['Grafite', '#2F3B45']];
 
@@ -52,12 +50,6 @@ export default function Clinica() {
         </div>
         {aviso && <p>{aviso}</p>}
       </div>
-      {!supabase && !dados.trabalhos.length && (
-        <div><button className="btn" onClick={async () => {
-          const { lab, trabalhos } = exemplos(dados.procedimentos);
-          if ((await salvar('laboratorios', lab)) && (await salvar('trabalhos', ...trabalhos))) setAviso('Exemplos carregados.');
-        }}>Carregar pacientes de exemplo</button></div>
-      )}
     </>
   );
 }
