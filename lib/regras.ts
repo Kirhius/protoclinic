@@ -37,6 +37,7 @@ export function cpfValido(s: string) {
 }
 export const semAcento = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
+export const denteECor = (t: Trabalho) => [t.detalhe, t.cor && `Cor ${t.cor}`].filter(Boolean).join(' · ');
 export const moldagem = (t: Trabalho) => t.etapas[0]?.feitaEm ?? null;
 
 /* Agrupa por CPF; sem CPF, junta pelo nome (ao paciente com CPF, se houver so um com esse nome). */

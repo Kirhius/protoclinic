@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { useApp } from '@/components/Shell';
-import { agruparPacientes, br, deIso, hoje, mascaraCpf, novoId, proximaEtapa, reais, rotulo, situacao, somaDias } from '@/lib/regras';
+import { agruparPacientes, br, deIso, denteECor, hoje, mascaraCpf, novoId, proximaEtapa, reais, rotulo, situacao, somaDias } from '@/lib/regras';
 import type { Etapa, Trabalho } from '@/lib/tipos';
 
 export default function Detalhe() {
@@ -82,7 +82,7 @@ export default function Detalhe() {
       <div className="acoes" style={{ justifyContent: 'space-between' }}>
         <div>
           <h1>{t.pacienteNome}</h1>
-          <div>{t.procedimentoNome}{t.detalhe && ` · ${t.detalhe}`}</div>
+          <div>{t.procedimentoNome}{denteECor(t) && ` · ${denteECor(t)}`}</div>
         </div>
         <span className={`selo ${s}`}>{rotulo[s]}</span>
       </div>
@@ -157,7 +157,7 @@ export default function Detalhe() {
               <h2>Outros trabalhos do paciente</h2>
               {outros.map((o) => (
                 <Link key={o.id} href={`/trabalho/${o.id}`} className="linha-item">
-                  <span><strong>{o.procedimentoNome}</strong><small>{o.detalhe}</small></span>
+                  <span><strong>{o.procedimentoNome}</strong><small>{denteECor(o)}</small></span>
                   <span className={`selo ${situacao(o)}`}>{rotulo[situacao(o)]}</span>
                 </Link>
               ))}

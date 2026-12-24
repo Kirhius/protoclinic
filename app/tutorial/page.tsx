@@ -43,7 +43,7 @@ const secoes: [string, string, React.ReactNode][] = [
       <li>Na tela inicial, clique em <b>Cadastrar</b>.</li>
       <li>Preencha o nome do paciente. O CPF é opcional; se for de alguém já cadastrado, o nome é preenchido sozinho.</li>
       <li>Escolha o procedimento e depois o laboratório.</li>
-      <li>Em <b>Dentes / arcada / cor</b>, anote detalhes como “superior, cor A2”.</li>
+      <li>Preencha <b>Dente / arcada</b> (ex.: 26 ou superior) e <b>Cor</b> (ex.: A2). Os dois são opcionais.</li>
       <li>Confira a data da moldagem (vem preenchida com hoje) e clique em <b>Salvar trabalho</b>.</li>
     </ol>
     <h3>Mais de um trabalho para o mesmo paciente</h3>

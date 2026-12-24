@@ -24,6 +24,8 @@ export type Trabalho = {
   labId: string;
   labNome: string;
   detalhe: string;
+  /* Opcional: cadastros antigos tinham a cor junto do detalhe. */
+  cor?: string;
   observacoes: string;
   valor: number;
   criadoEm: string;

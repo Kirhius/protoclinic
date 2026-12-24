@@ -25,6 +25,7 @@ function Formulario() {
   const [procId, setProcId] = useState('');
   const [labId, setLabId] = useState('');
   const [detalhe, setDetalhe] = useState('');
+  const [cor, setCor] = useState('');
   const [obs, setObs] = useState('');
   const [dataMoldagem, setDataMoldagem] = useState(hoje());
   const [erro, setErro] = useState('');
@@ -59,6 +60,7 @@ function Formulario() {
       labId: lab.id,
       labNome: lab.nome,
       detalhe: detalhe.trim(),
+      cor: cor.trim(),
       observacoes: obs.trim(),
       valor: lab.servicos[proc.id]?.valor ?? 0,
       criadoEm: hoje(),
@@ -98,7 +100,8 @@ function Formulario() {
               {labs.map((l) => <option key={l.id} value={l.id}>{l.nome}</option>)}
             </select>
           </label>
-          <label>Dentes / arcada / cor<input value={detalhe} onChange={(e) => setDetalhe(e.target.value)} placeholder="Ex.: superior, cor A2" /></label>
+          <label>Dente / arcada<input value={detalhe} onChange={(e) => setDetalhe(e.target.value)} placeholder="Ex.: 26 ou superior" /></label>
+          <label>Cor<input value={cor} onChange={(e) => setCor(e.target.value)} placeholder="Ex.: A2" /></label>
           <label>Data da moldagem<input type="date" required value={dataMoldagem} max={hoje()} onChange={(e) => setDataMoldagem(e.target.value)} /></label>
           <label>Observações<input value={obs} onChange={(e) => setObs(e.target.value)} /></label>
         </div>

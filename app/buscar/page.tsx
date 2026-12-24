@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { useApp } from '@/components/Shell';
-import { agruparPacientes, br, entregue, mascaraCpf, moldagem, rotulo, semAcento, situacao, soDigitos } from '@/lib/regras';
+import { agruparPacientes, br, denteECor, entregue, mascaraCpf, moldagem, rotulo, semAcento, situacao, soDigitos } from '@/lib/regras';
 import type { Trabalho } from '@/lib/tipos';
 
 export default function Buscar() {
@@ -57,7 +57,7 @@ export default function Buscar() {
               <Link key={t.id} href={`/trabalho/${t.id}`} className="linha-item">
                 <span>
                   <strong>{t.procedimentoNome}</strong>
-                  <small>{[t.detalhe, t.labNome, moldagem(t) && `Moldagem ${br(moldagem(t))}`,
+                  <small>{[denteECor(t), t.labNome, moldagem(t) && `Moldagem ${br(moldagem(t))}`,
                     finalizados && `Entregue ${br(t.etapas.find((e) => e.tipo === 'entrega')!.feitaEm)}`].filter(Boolean).join(' · ')}</small>
                 </span>
                 <span className={`selo ${situacao(t)}`}>{rotulo[situacao(t)]}</span>
