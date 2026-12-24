@@ -5,7 +5,7 @@ import { useApp } from '@/components/Shell';
 import { avisos, eventos, hoje } from '@/lib/regras';
 
 const Icone = ({ d }: { d: string }) => (
-  <svg aria-hidden width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
+  <svg aria-hidden width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
 );
 
 export default function Inicio() {
@@ -44,6 +44,9 @@ export default function Inicio() {
           ))}
           {!doDia.length && <p className="vazio">Nada previsto para hoje.</p>}
         </section>
+      </div>
+      <div className="botao-tutorial">
+        <Link href="/tutorial" className="btn">? Tutorial: como usar o Protoclinic</Link>
       </div>
     </>
   );

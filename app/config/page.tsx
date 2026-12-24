@@ -69,7 +69,7 @@ export default function Config() {
 
   return (
     <>
-      <h1>Configurações</h1>
+      <h1 className="titulo-centro">Configurações</h1>
       <div className="pilha">
         {itens.map(([href, titulo, texto, cor]) => (
           <Link key={href} href={href} className="linha-item" style={{ '--barra': cor } as React.CSSProperties}>
